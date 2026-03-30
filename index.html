@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task 4-3 Vegetation Wave Attenuation</title>
+<style>
+  :root {
+    --bg: #f2f2f0;
+    --panel: #ffffff;
+    --ink: #151515;
+    --muted: #5e5e5e;
+    --line: #cfcfca;
+    --line-strong: #1f1f1f;
+    --grid-major: #232323;
+    --grid-minor: #b9b9b9;
+    --chip: #f7f7f4;
+    --ok-bg: #f7fcf5;
+    --ok-line: #5f7c5f;
+    --warn-bg: #fffaf0;
+    --warn-line: #9c6c1f;
+    --err-bg: #fff6f6;
+    --err-line: #944646;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Times New Roman", Times, serif;
+  }
+
+  .page-shell {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 14px;
+  }
+
+  .hero-copy,
+  .hero-side {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    padding: 18px 20px;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+    line-height: 1.12;
+    font-weight: 700;
+  }
+
+  .hero p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 860px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 6px 10px;
+    border: 1px solid #d6d6d0;
+    background: var(--chip);
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  .hero-side h2 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .mini-note {
+    font-size: 14px;
+    line-height: 1.42;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 430px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .compact-card {
+    padding-bottom: 12px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 136px;
+    gap: 8px 12px;
+    align-items: center;
+  }
+
+  label {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .var {
+    font-style: italic;
+  }
+
+  input[type="number"], input[type="text"], textarea, select {
+    width: 100%;
+    padding: 8px 9px;
+    border: 1px solid #878787;
+    background: #fff;
+    color: var(--ink);
+    font-family: "Times New Roman", Times, serif;
+    font-size: 16px;
+  }
+
+  input[readonly] {
+    background: #f3f3f3;
+  }
+
+  textarea {
+    min-height: 156px;
+    resize: vertical;
+    line-height: 1.35;
+  }
+
+  .help {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .mode-row {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .mode-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .subpanel {
+    border: 1px solid #d4d4cf;
+    padding: 12px;
+    background: #fbfbf9;
+  }
+
+  .button-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .button-row.three {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  button {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: #fff;
+    color: var(--ink);
+    padding: 10px 10px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button:hover { background: #f4f4f1; }
+
+  button:disabled {
+    color: #777;
+    background: #f7f7f7;
+    border-color: #c9c9c9;
+    cursor: not-allowed;
+  }
+
+  .primary-btn {
+    font-weight: 700;
+    background: #f7f7f2;
+  }
+
+  .hidden { display: none; }
+
+  .status {
+    display: inline-block;
+    padding: 7px 11px;
+    border: 1px solid #b7b7b7;
+    font-size: 15px;
+    margin-bottom: 10px;
+    background: #fafafa;
+  }
+
+  .status.ok {
+    border-color: var(--ok-line);
+    background: var(--ok-bg);
+  }
+
+  .status.warn {
+    border-color: var(--warn-line);
+    background: var(--warn-bg);
+  }
+
+  .status.err {
+    border-color: var(--err-line);
+    background: var(--err-bg);
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) auto auto auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .toolbar .case-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .metric-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    padding: 14px;
+    min-height: 94px;
+  }
+
+  .metric-card.wide {
+    grid-column: span 1;
+  }
+
+  .metric-label {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+
+  .metric-value.warn {
+    color: #7c5510;
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  .metric-value.small {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
+  .split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.75fr);
+    gap: 14px;
+  }
+
+  .summary-box {
+    white-space: pre-line;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .note-list {
+    display: grid;
+    gap: 9px;
+    font-size: 15px;
+    line-height: 1.42;
+    color: var(--muted);
+  }
+
+  .chart-card { padding-bottom: 10px; }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid #d3d3cd;
+    background: #fff;
+  }
+
+  details {
+    padding-bottom: 0;
+  }
+
+  details summary {
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 700;
+    margin: -14px -14px 12px;
+    padding: 14px;
+    list-style: none;
+  }
+
+  details summary::-webkit-details-marker { display: none; }
+
+  .table-wrap {
+    max-height: 340px;
+    overflow: auto;
+    border: 1px solid #d2d2d2;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  th, td {
+    border-bottom: 1px solid #dbdbdb;
+    padding: 6px 8px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: #f5f5f2;
+    z-index: 1;
+    font-weight: 700;
+  }
+
+  th:first-child, td:first-child { text-align: left; }
+
+  .formula-fallback,
+  .formula-tex {
+    margin: 8px 0 10px;
+    padding: 10px 12px;
+    border: 1px solid #d6d6d0;
+    background: #fbfbf8;
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-x: auto;
+  }
+
+  .formula-tex { display: none; }
+  html.math-ready .formula-tex { display: block; }
+  html.math-ready .formula-fallback { display: none; }
+  mjx-container { font-size: 105% !important; }
+
+  @media (max-width: 1380px) {
+    .layout { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 900px) {
+    .metric-grid,
+    .split-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .toolbar {
+      grid-template-columns: 1fr 1fr;
+    }
+    .toolbar .case-row {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .page-shell { padding: 10px; }
+    .metric-grid,
+    .split-grid {
+      grid-template-columns: 1fr;
+    }
+    .button-row,
+    .button-row.three,
+    .toolbar {
+      grid-template-columns: 1fr;
+    }
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    },
+    options: {
+      skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+    },
+    startup: {
+      ready: () => {
+        MathJax.startup.defaultReady();
+        document.documentElement.classList.add('math-ready');
+      }
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+    script.async = true;
+    document.head.appendChild(script);
+  });
+</script>
+</head>
+
+<body>
+<div class="page-shell">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Coastal-Inland Flood Model for Climate Change · Task 4-3 · NUS</div>
+      <h1>Vegetation wave attenuation over a tide cycle</h1>
+      <p>Wave and vegetation inputs stay fixed during one run. Only water depth changes through the tide cycle.</p>
+      <p>Dalrymple, R. A., Kirby, J. T., & Hwang, P. A. (1984). Wave diffraction due to areas of energy dissipation. Journal of waterway, port, coastal, and ocean engineering, 110(1), 67-79.</p>
+      <p>Lei, J., & Nepf, H. (2019). Wave damping by flexible vegetation: Connecting individual blade dynamics to the meadow scale. Coastal Engineering, 147, 138-148.</p>
+    </div>
+    <div class="hero-side">
+      <h2>Task 4.3 direct-validation range</h2>
+      <div class="chip-row">
+        <span class="chip"><span class="var">h</span>: 0.26–0.32 m</span>
+        <span class="chip"><span class="var">H</span><sub>0</sub>: 0.04–0.12 m rigid</span>
+        <span class="chip"><span class="var">H</span><sub>0</sub>: 0.04–0.08 m flexible</span>
+        <span class="chip"><span class="var">T</span>: 0.8–2.0 s</span>
+        <span class="chip"><span class="var">h</span><sub>v</sub>: 0.20 m</span>
+        <span class="chip"><span class="var">b</span><sub>v</sub>: 0.006 m</span>
+        <span class="chip"><span class="var">N</span>: 163–488 m<sup>−2</sup></span>
+        <span class="chip"><span class="var">H</span>/<span class="var">L</span> ≲ 0.05</span>
+      </div>
+      <div class="mini-note">Outside this range, the calculator is still useful for screening, but the Task 4.3 report treats it as extrapolation rather than direct validation.</div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside>
+      <div class="card compact-card">
+        <h2>Quick start</h2>
+        <div class="two-col" style="grid-template-columns:minmax(0,1fr) 132px;">
+          <label for="presetSelect">Preset</label>
+          <button id="applyPresetBtn" type="button">Apply</button>
+        </div>
+        <div style="margin-top:8px;">
+          <select id="presetSelect">
+            <option value="task43Rigid">Task 4.3 rigid lab case</option>
+            <option value="task43Flexible">Task 4.3 flexible lab case</option>
+            <option value="genericScreening">Generic screening case</option>
+          </select>
+        </div>
+        <div class="help">The Task 4.3 presets use the report geometry as a representative starting point: <span class="var">h</span><sub>v</sub> = 0.20 m, <span class="var">b</span><sub>v</sub> = 0.006 m, <span class="var">x</span> = 6 m.</div>
+      </div>
+
+      <div class="card">
+        <h2>Constant inputs</h2>
+        <div class="two-col">
+          <label for="H0">Incident wave height, <span class="var">H</span><sub>0</sub> [m]</label>
+          <input id="H0" type="number" step="any">
+
+          <label for="T">Wave period, <span class="var">T</span> [s]</label>
+          <input id="T" type="number" step="any">
+
+          <label for="hv">Vegetation height, <span class="var">h</span><sub>v</sub> [m]</label>
+          <input id="hv" type="number" step="any">
+
+          <label for="Cd">Bulk drag coefficient, <span class="var">C</span><sub>D</sub> [–]</label>
+          <input id="Cd" type="number" step="any">
+
+          <label for="N">Stem density, <span class="var">N</span> [stems/m²]</label>
+          <input id="N" type="number" step="any">
+
+          <label for="bv">Stem diameter / width, <span class="var">b</span><sub>v</sub> [m]</label>
+          <input id="bv" type="number" step="any">
+
+          <label for="alphaU">Velocity ratio, α<sub>u</sub> [–]</label>
+          <input id="alphaU" type="number" step="any">
+
+          <label for="x">Vegetated distance, <span class="var">x</span> [m]</label>
+          <input id="x" type="number" step="any">
+
+          <label for="g">Gravity, <span class="var">g</span> [m/s²]</label>
+          <input id="g" type="number" step="any">
+        </div>
+        <div class="help">These stay fixed during a run. Only <span class="var">h</span>(<span class="var">t</span>) changes.</div>
+      </div>
+
+      <div class="card">
+        <h2>Tide input</h2>
+        <div class="mode-row">
+          <label><input type="radio" name="tideMode" value="synthetic" checked> Synthetic tide</label>
+          <label><input type="radio" name="tideMode" value="manual"> Manual time–depth series</label>
+        </div>
+
+        <div id="syntheticPanel" class="subpanel">
+          <div class="two-col">
+            <label for="hMean">Mean water depth, <span class="var">h</span><sub>mean</sub> [m]</label>
+            <input id="hMean" type="number" step="any">
+
+            <label for="tideAmp">Tidal amplitude, <span class="var">A</span> [m]</label>
+            <input id="tideAmp" type="number" step="any">
+
+            <label for="tidePeriod">Tide-cycle period [hours]</label>
+            <input id="tidePeriod" type="number" step="any">
+
+            <label for="nPts">Number of time points</label>
+            <input id="nPts" type="number" step="1">
+          </div>
+          <div class="help">Synthetic tide: <span class="var">h</span>(<span class="var">t</span>) = <span class="var">h</span><sub>mean</sub> − <span class="var">A</span> cos(2π<span class="var">t</span>/<span class="var">T</span><sub>tide</sub>).</div>
+        </div>
+
+        <div id="manualPanel" class="subpanel hidden">
+          <label for="manualText"><strong>Manual time–depth series</strong></label>
+          <textarea id="manualText" spellcheck="false"></textarea>
+          <div class="help">Paste two numeric columns: time [hours], water depth [m]. Comma, tab, semicolon, or spaces are accepted. Lines beginning with # are ignored.</div>
+          <div class="button-row three">
+            <button id="loadSampleBtn" type="button">Load sample</button>
+            <button id="cleanManualBtn" type="button">Clean and sort</button>
+            <button id="manualFileBtn" type="button">Load CSV/TXT</button>
+          </div>
+          <input id="manualFile" type="file" accept=".csv,.txt" class="hidden">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Run and export</h2>
+        <div class="two-col">
+          <label for="caseName">Case name</label>
+          <input id="caseName" type="text">
+        </div>
+        <div class="button-row">
+          <button id="calcBtn" class="primary-btn" type="button">Calculate and plot</button>
+          <button id="resetBtn" type="button">Reset</button>
+        </div>
+        <div class="button-row">
+          <button id="csvBtn" type="button" disabled>Export CSV</button>
+          <button id="pngBtn" type="button" disabled>Export PNG</button>
+        </div>
+        <div class="button-row">
+          <button id="jsonBtn" type="button">Export inputs</button>
+          <button id="copySummaryBtn" type="button" disabled>Copy quick read</button>
+        </div>
+      </div>
+
+      <div class="card compact-card">
+        <h2>Model</h2>
+
+        <div class="formula-fallback">
+          <strong>Relative wave height</strong><br>
+          <span class="var">H</span>/<span class="var">H</span><sub>0</sub> = 1 / [1 + <span class="var">K</span><sub>D</sub> (<span class="var">H</span><sub>0</sub>/2) <span class="var">x</span>]
+        </div>
+        <div class="formula-tex">
+          \[
+          \frac{H}{H_0} = \frac{1}{1 + K_D\left(\frac{H_0}{2}\right)x}
+          \]
+        </div>
+
+        <div class="formula-fallback">
+          <strong>Wave-decay coefficient</strong><br>
+          <span class="var">K</span><sub>D</sub> = (2 / 9π) <span class="var">C</span><sub>D</sub> <span class="var">N</span> <span class="var">b</span><sub>v</sub> <span class="var">k</span> α<sub>u</sub><sup>3</sup>
+          · [sinh(3<span class="var">k</span><span class="var">h</span><sub>v</sub>) + 9 sinh(<span class="var">k</span><span class="var">h</span><sub>v</sub>)] /
+          [sinh(<span class="var">k</span><span class="var">h</span>)(sinh(2<span class="var">k</span><span class="var">h</span>) + 2<span class="var">k</span><span class="var">h</span>)]
+        </div>
+        <div class="formula-tex">
+          \[
+          K_D = \frac{2}{9\pi} C_D N b_v k \alpha_u^3
+          \frac{\sinh(3kh_v)+9\sinh(kh_v)}{\sinh(kh)\,[\sinh(2kh)+2kh]}
+          \]
+        </div>
+
+        <div class="help">The equation is based on Dalrymple et al. (1984). Alpha is added to account for the wave velocity reduction within vegetation (Lei and Nepf, 2019). <span class="var">k</span> is solved from the linear dispersion relation for each water depth in the tide cycle.</div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-label">Max decay</div>
+          <div id="metricMaxDecay" class="metric-value">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label"><span class="var">H</span>/<span class="var">H</span><sub>0</sub> range</div>
+          <div id="metricRatioRange" class="metric-value small">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Depth range</div>
+          <div id="metricDepthRange" class="metric-value small">—</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Envelope check</div>
+          <div id="metricEnvelope" class="metric-value small">Waiting for run</div>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div id="statusBox" class="status">Ready. Choose a preset or enter values, then click “Calculate and plot”.</div>
+        <div class="toolbar">
+          <div class="case-row">
+            <label for="displayMode"><strong>Mode</strong></label>
+            <input id="displayMode" type="text" readonly>
+          </div>
+          <button id="csvBtnTop" type="button" disabled>Export CSV</button>
+          <button id="pngBtnTop" type="button" disabled>Export PNG</button>
+          <button id="jsonBtnTop" type="button">Export inputs</button>
+        </div>
+        <canvas id="chartCanvas" width="1200" height="880"></canvas>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h2>Quick read</h2>
+          <div id="summaryBox" class="summary-box">No results yet.</div>
+        </div>
+        <div class="card">
+          <h2>Notes</h2>
+          <div class="note-list">
+            <div>Use results outside the Task 4.3 lab envelope as screening rather than direct validation.</div>
+            <div>For the non-breaking regime, keep the screening steepness near <span class="var">H</span>/<span class="var">L</span> ≲ 0.05.</div>
+            <div>The directly validated <span class="var">h</span><sub>v</sub>/<span class="var">h</span> range is about 0.625–0.769.</div>
+          </div>
+        </div>
+      </div>
+
+      <details class="card" open>
+        <summary>Computed series</summary>
+        <div class="table-wrap">
+          <table id="resultsTable">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>time_h</th>
+                <th>water_depth_m</th>
+                <th>hv_used_m</th>
+                <th>wavenumber_1pm</th>
+                <th>KD_1pm</th>
+                <th>H_over_H0</th>
+                <th>H_transmitted_m</th>
+                <th>decay_percent</th>
+                <th>wave_height_loss_m</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const PRESETS = {
+    task43Rigid: {
+      H0: 0.08,
+      T: 1.5,
+      hv: 0.20,
+      Cd: 4.0,
+      N: 326,
+      bv: 0.006,
+      alphaU: 1.0,
+      x: 6.0,
+      g: 9.81,
+      hMean: 0.29,
+      tideAmp: 0.03,
+      tidePeriod: 12.42,
+      nPts: 241,
+      caseName: 'task43_rigid_lab'
+    },
+    task43Flexible: {
+      H0: 0.04,
+      T: 1.5,
+      hv: 0.20,
+      Cd: 4.0,
+      N: 326,
+      bv: 0.006,
+      alphaU: 1.0,
+      x: 6.0,
+      g: 9.81,
+      hMean: 0.29,
+      tideAmp: 0.03,
+      tidePeriod: 12.42,
+      nPts: 241,
+      caseName: 'task43_flexible_lab'
+    },
+    genericScreening: {
+      H0: 0.20,
+      T: 2.0,
+      hv: 0.30,
+      Cd: 2.0,
+      N: 250,
+      bv: 0.010,
+      alphaU: 1.0,
+      x: 20.0,
+      g: 9.81,
+      hMean: 1.20,
+      tideAmp: 0.60,
+      tidePeriod: 12.42,
+      nPts: 241,
+      caseName: 'generic_tide_screening'
+    }
+  };
+
+  const DEFAULTS = {
+    ...PRESETS.task43Rigid,
+    manualText: [
+      '0.0,0.26',
+      '2.0,0.27',
+      '4.0,0.29',
+      '6.0,0.31',
+      '8.0,0.32',
+      '10.0,0.31',
+      '12.0,0.29',
+      '14.0,0.27',
+      '16.0,0.26'
+    ].join('\n')
+  };
+
+  const state = {
+    results: null,
+    inputs: null,
+    tideInfo: null,
+    caseName: DEFAULTS.caseName,
+    envelope: null
+  };
+
+  const el = {
+    presetSelect: byId('presetSelect'),
+    applyPresetBtn: byId('applyPresetBtn'),
+    H0: byId('H0'),
+    T: byId('T'),
+    hv: byId('hv'),
+    Cd: byId('Cd'),
+    N: byId('N'),
+    bv: byId('bv'),
+    alphaU: byId('alphaU'),
+    x: byId('x'),
+    g: byId('g'),
+    hMean: byId('hMean'),
+    tideAmp: byId('tideAmp'),
+    tidePeriod: byId('tidePeriod'),
+    nPts: byId('nPts'),
+    caseName: byId('caseName'),
+    manualText: byId('manualText'),
+    manualFile: byId('manualFile'),
+    manualFileBtn: byId('manualFileBtn'),
+    loadSampleBtn: byId('loadSampleBtn'),
+    cleanManualBtn: byId('cleanManualBtn'),
+    calcBtn: byId('calcBtn'),
+    resetBtn: byId('resetBtn'),
+    csvBtn: byId('csvBtn'),
+    pngBtn: byId('pngBtn'),
+    jsonBtn: byId('jsonBtn'),
+    copySummaryBtn: byId('copySummaryBtn'),
+    csvBtnTop: byId('csvBtnTop'),
+    pngBtnTop: byId('pngBtnTop'),
+    jsonBtnTop: byId('jsonBtnTop'),
+    statusBox: byId('statusBox'),
+    displayMode: byId('displayMode'),
+    summaryBox: byId('summaryBox'),
+    chartCanvas: byId('chartCanvas'),
+    tableBody: document.querySelector('#resultsTable tbody'),
+    syntheticPanel: byId('syntheticPanel'),
+    manualPanel: byId('manualPanel'),
+    metricMaxDecay: byId('metricMaxDecay'),
+    metricRatioRange: byId('metricRatioRange'),
+    metricDepthRange: byId('metricDepthRange'),
+    metricEnvelope: byId('metricEnvelope')
+  };
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function currentMode() {
+    const checked = document.querySelector('input[name="tideMode"]:checked');
+    return checked ? checked.value : 'synthetic';
+  }
+
+  function setStatus(message, cls = '') {
+    el.statusBox.textContent = message;
+    el.statusBox.className = 'status' + (cls ? ' ' + cls : '');
+  }
+
+  function formatNumber(value, digits = 4) {
+    if (!Number.isFinite(value)) return '';
+    const abs = Math.abs(value);
+    if ((abs > 0 && abs < 1e-3) || abs >= 1e4) {
+      return value.toExponential(Math.max(0, digits - 1));
+    }
+    return Number(value.toFixed(digits)).toString();
+  }
+
+  function formatFixed(value, digits = 4) {
+    return Number.isFinite(value) ? value.toFixed(digits) : '';
+  }
+
+  function readPositiveNumber(input, label) {
+    const value = Number(input.value);
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new Error(`Input "${label}" must be a finite positive number.`);
+    }
+    return value;
+  }
+
+  function readNonNegativeNumber(input, label) {
+    const value = Number(input.value);
+    if (!Number.isFinite(value) || value < 0) {
+      throw new Error(`Input "${label}" must be a finite non-negative number.`);
+    }
+    return value;
+  }
+
+  function linspace(start, stop, n) {
+    const arr = [];
+    if (n === 1) return [start];
+    const step = (stop - start) / (n - 1);
+    for (let i = 0; i < n; i += 1) arr.push(start + step * i);
+    return arr;
+  }
+
+  function solveWavenumber(T, h, g) {
+    const omega = 2 * Math.PI / T;
+    if (!(h > 0)) {
+      throw new Error('Water depth must stay positive when solving the dispersion relation.');
+    }
+    const kDeep = (omega * omega) / g;
+    const kShallow = omega / Math.sqrt(g * h);
+    let k = Math.max(kDeep, kShallow);
+
+    for (let it = 0; it < 100; it += 1) {
+      const kh = k * h;
+      const tanhkh = Math.tanh(kh);
+      const sechkh = 1 / Math.cosh(kh);
+      const f = g * k * tanhkh - omega * omega;
+      const df = g * tanhkh + g * k * h * (sechkh * sechkh);
+      let kNew = k - f / df;
+      if (!Number.isFinite(kNew) || kNew <= 0) kNew = Math.max(k * 0.5, 1e-10);
+      if (Math.abs(kNew - k) <= 1e-12 * Math.max(1, Math.abs(k))) {
+        return kNew;
+      }
+      k = kNew;
+    }
+    return k;
+  }
+
+  function computeDalrympleTideSeries(p, timeHours, h) {
+    const n = h.length;
+    const k = new Array(n);
+    const KD = new Array(n);
+    const hvUse = new Array(n);
+    const Fz = new Array(n);
+    const Hratio = new Array(n);
+    const Hout = new Array(n);
+    const decay = new Array(n);
+    const decayPct = new Array(n);
+    const Hloss = new Array(n);
+
+    const a0 = Math.max(p.H0 / 2, Number.EPSILON);
+    const L0 = p.g * p.T * p.T / (2 * Math.PI);
+
+    for (let i = 0; i < n; i += 1) {
+      k[i] = solveWavenumber(p.T, h[i], p.g);
+      hvUse[i] = Math.min(p.hv, h[i]);
+      const num = Math.sinh(3 * k[i] * hvUse[i]) + 9 * Math.sinh(k[i] * hvUse[i]);
+      const den = Math.sinh(k[i] * h[i]) * (Math.sinh(2 * k[i] * h[i]) + 2 * k[i] * h[i]);
+      Fz[i] = num / den;
+      KD[i] = (2 / (9 * Math.PI)) * p.Cd * p.N * p.bv * k[i] * Math.pow(p.alphaU, 3) * Fz[i];
+      Hratio[i] = 1 / (1 + KD[i] * a0 * p.x);
+      Hout[i] = p.H0 * Hratio[i];
+      decay[i] = 1 - Hratio[i];
+      decayPct[i] = 100 * decay[i];
+      Hloss[i] = p.H0 - Hout[i];
+    }
+
+    return {
+      timeHours: timeHours.slice(),
+      h: h.slice(),
+      k,
+      KD,
+      hvUse,
+      Fz,
+      Hratio,
+      Hout,
+      decay,
+      decayPct,
+      Hloss,
+      L0,
+      xOverL0: p.x / L0
+    };
+  }
+
+  function parseManualText(text) {
+    const rows = [];
+    const lines = String(text || '').split(/\r?\n/);
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith('#')) continue;
+      const parts = line.split(/[;,\t ]+/).filter(Boolean);
+      if (parts.length < 2) continue;
+      const t = Number(parts[0]);
+      const h = Number(parts[1]);
+      if (Number.isFinite(t) && Number.isFinite(h)) {
+        rows.push([t, h]);
+      }
+    }
+
+    if (rows.length < 2) {
+      throw new Error('Please provide at least two valid time-depth rows for the manual series.');
+    }
+
+    rows.sort((a, b) => a[0] - b[0]);
+
+    for (let i = 0; i < rows.length; i += 1) {
+      if (!(rows[i][1] > 0)) {
+        throw new Error('All manual water depths must be positive.');
+      }
+      if (i > 0 && !(rows[i][0] > rows[i - 1][0])) {
+        throw new Error('Manual time values must be strictly increasing after sorting.');
+      }
+    }
+
+    return rows;
+  }
+
+  function collectInputs() {
+    const p = {
+      H0: readPositiveNumber(el.H0, 'H0'),
+      T: readPositiveNumber(el.T, 'T'),
+      hv: readPositiveNumber(el.hv, 'hv'),
+      Cd: readPositiveNumber(el.Cd, 'Cd'),
+      N: readPositiveNumber(el.N, 'N'),
+      bv: readPositiveNumber(el.bv, 'bv'),
+      alphaU: readPositiveNumber(el.alphaU, 'alphaU'),
+      x: readPositiveNumber(el.x, 'x'),
+      g: readPositiveNumber(el.g, 'g')
+    };
+
+    const mode = currentMode();
+    let timeHours;
+    let h;
+    let tideInfo;
+
+    if (mode === 'synthetic') {
+      const hMean = readPositiveNumber(el.hMean, 'mean water depth');
+      const tideAmp = readNonNegativeNumber(el.tideAmp, 'tidal amplitude');
+      const tidePeriod = readPositiveNumber(el.tidePeriod, 'tide period');
+      const nPts = Math.round(readPositiveNumber(el.nPts, 'number of time points'));
+
+      if (nPts < 5) {
+        throw new Error('Please use at least 5 time points over the tide cycle.');
+      }
+
+      timeHours = linspace(0, tidePeriod, nPts);
+      h = timeHours.map(t => hMean - tideAmp * Math.cos(2 * Math.PI * t / tidePeriod));
+
+      if (h.some(v => !(v > 0))) {
+        throw new Error('The generated water depth becomes zero or negative. Increase h_mean or reduce the tidal amplitude.');
+      }
+
+      tideInfo = {
+        mode: 1,
+        description: 'Synthetic sinusoidal tide',
+        hMean,
+        tideAmp,
+        tidePeriod
+      };
+    } else {
+      const rows = parseManualText(el.manualText.value);
+      timeHours = rows.map(r => r[0]);
+      h = rows.map(r => r[1]);
+      tideInfo = {
+        mode: 2,
+        description: 'User-defined tide series',
+        hMean: mean(h),
+        tideAmp: 0.5 * (Math.max(...h) - Math.min(...h)),
+        tidePeriod: timeHours[timeHours.length - 1] - timeHours[0]
+      };
+    }
+
+    return { p, timeHours, h, tideInfo, caseName: safeStem(el.caseName.value) };
+  }
+
+  function mean(arr) {
+    return arr.reduce((a, b) => a + b, 0) / arr.length;
+  }
+
+  function safeStem(text) {
+    const stem = String(text || '').trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_\-]/g, '');
+    return stem || 'dalrymple_tide_case';
+  }
+
+  function applyPresetValues(presetKey) {
+    const preset = PRESETS[presetKey];
+    if (!preset) return;
+    el.H0.value = preset.H0;
+    el.T.value = preset.T;
+    el.hv.value = preset.hv;
+    el.Cd.value = preset.Cd;
+    el.N.value = preset.N;
+    el.bv.value = preset.bv;
+    el.alphaU.value = preset.alphaU;
+    el.x.value = preset.x;
+    el.g.value = preset.g;
+    el.hMean.value = preset.hMean;
+    el.tideAmp.value = preset.tideAmp;
+    el.tidePeriod.value = preset.tidePeriod;
+    el.nPts.value = preset.nPts;
+    el.caseName.value = preset.caseName;
+    setStatus(`Preset loaded: ${el.presetSelect.options[el.presetSelect.selectedIndex].text}.`, 'ok');
+  }
+
+  function evaluateEnvelope(p, hSeries) {
+    const warnings = [];
+    const hMin = Math.min(...hSeries);
+    const hMax = Math.max(...hSeries);
+    const hMean = mean(hSeries);
+    const kMean = solveWavenumber(p.T, hMean, p.g);
+    const Lmean = 2 * Math.PI / kMean;
+    const steepness = p.H0 / Lmean;
+    const hvOverHMin = p.hv / hMax;
+    const hvOverHMax = p.hv / hMin;
+
+    if (hMin < 0.25 || hMax > 0.33) warnings.push(`h(t) = ${formatNumber(hMin)}–${formatNumber(hMax)} m`);
+    if (p.H0 < 0.03 || p.H0 > 0.13) warnings.push(`H0 = ${formatNumber(p.H0)} m`);
+    if (p.T < 0.7 || p.T > 2.1) warnings.push(`T = ${formatNumber(p.T)} s`);
+    if (Math.abs(p.hv - 0.20) > 1e-9) warnings.push(`hv = ${formatNumber(p.hv)} m`);
+    if (Math.abs(p.bv - 0.006) > 1e-9) warnings.push(`bv = ${formatNumber(p.bv)} m`);
+    if (p.N < 162 || p.N > 489) warnings.push(`N = ${formatNumber(p.N)} m⁻²`);
+    if (hvOverHMin < 0.62 || hvOverHMax > 0.77) warnings.push(`hv/h = ${formatNumber(hvOverHMin)}–${formatNumber(hvOverHMax)}`);
+    if (steepness > 0.05) warnings.push(`H/L ≈ ${formatNumber(steepness, 3)}`);
+
+    return {
+      within: warnings.length === 0,
+      warnings,
+      hMin,
+      hMax,
+      hMean,
+      kMean,
+      Lmean,
+      steepness,
+      hvOverHMin,
+      hvOverHMax,
+      label: warnings.length === 0 ? 'Within Task 4.3 lab envelope' : 'Outside Task 4.3 lab envelope — screening only'
+    };
+  }
+
+  function updateMetricCards(results, summary, envelope) {
+    el.metricMaxDecay.textContent = `${formatFixed(summary.maxDecay, 1)}%`;
+    el.metricRatioRange.textContent = `${formatFixed(Math.min(...results.Hratio), 3)} – ${formatFixed(Math.max(...results.Hratio), 3)}`;
+    el.metricDepthRange.textContent = `${formatFixed(Math.min(...results.h), 3)} – ${formatFixed(Math.max(...results.h), 3)} m`;
+    el.metricEnvelope.textContent = envelope.label;
+    el.metricEnvelope.classList.toggle('warn', !envelope.within);
+  }
+
+  function resetMetricCards() {
+    el.metricMaxDecay.textContent = '—';
+    el.metricRatioRange.textContent = '—';
+    el.metricDepthRange.textContent = '—';
+    el.metricEnvelope.textContent = 'Waiting for run';
+    el.metricEnvelope.classList.remove('warn');
+  }
+
+  function updateModePanels() {
+    const mode = currentMode();
+    el.syntheticPanel.classList.toggle('hidden', mode !== 'synthetic');
+    el.manualPanel.classList.toggle('hidden', mode !== 'manual');
+    el.displayMode.value = mode === 'synthetic' ? 'Synthetic sinusoidal tide' : 'Manual time-depth series';
+  }
+
+  function summarize(results, p, tideInfo, envelope) {
+    const maxDecay = Math.max(...results.decayPct);
+    const minDecay = Math.min(...results.decayPct);
+    const minRatio = Math.min(...results.Hratio);
+    const maxRatio = Math.max(...results.Hratio);
+    const iMax = results.decayPct.indexOf(maxDecay);
+    const iMin = results.decayPct.indexOf(minDecay);
+
+    const lines = [
+      `Case: ${safeStem(el.caseName.value)} | ${tideInfo.description}.`,
+      `Peak decay: ${formatFixed(maxDecay, 2)}% at t = ${formatNumber(results.timeHours[iMax])} h, h = ${formatNumber(results.h[iMax])} m.`,
+      `Transmitted wave range: H/H0 = ${formatNumber(minRatio)} to ${formatNumber(maxRatio)}.`,
+      `L0 = ${formatNumber(results.L0)} m, x/L0 = ${formatNumber(results.xOverL0)}, screening H/L ≈ ${formatNumber(envelope.steepness, 3)}.`,
+      envelope.within
+        ? 'Envelope check: within the directly validated Task 4.3 laboratory range.'
+        : `Envelope check: outside the direct Task 4.3 range (${envelope.warnings.join('; ')}).`
+    ];
+
+    return { lines, maxDecay, minDecay, minRatio, maxRatio, iMax, iMin };
+  }
+
+  function populateTable(results) {
+    el.tableBody.innerHTML = '';
+    const rows = results.timeHours.map((t, i) => ({
+      row: i + 1,
+      time_h: formatFixed(t, 4),
+      water_depth_m: formatFixed(results.h[i], 4),
+      hv_used_m: formatFixed(results.hvUse[i], 4),
+      wavenumber_1pm: formatFixed(results.k[i], 6),
+      KD_1pm: formatFixed(results.KD[i], 6),
+      H_over_H0: formatFixed(results.Hratio[i], 6),
+      H_transmitted_m: formatFixed(results.Hout[i], 6),
+      decay_percent: formatFixed(results.decayPct[i], 3),
+      wave_height_loss_m: formatFixed(results.Hloss[i], 6)
+    }));
+
+    const fragment = document.createDocumentFragment();
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.row}</td>
+        <td>${r.time_h}</td>
+        <td>${r.water_depth_m}</td>
+        <td>${r.hv_used_m}</td>
+        <td>${r.wavenumber_1pm}</td>
+        <td>${r.KD_1pm}</td>
+        <td>${r.H_over_H0}</td>
+        <td>${r.H_transmitted_m}</td>
+        <td>${r.decay_percent}</td>
+        <td>${r.wave_height_loss_m}</td>`;
+      fragment.appendChild(tr);
+    }
+    el.tableBody.appendChild(fragment);
+  }
+
+  function renderPlaceholder() {
+    const ctx = el.chartCanvas.getContext('2d');
+    ctx.clearRect(0, 0, el.chartCanvas.width, el.chartCanvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, el.chartCanvas.width, el.chartCanvas.height);
+    ctx.strokeStyle = '#d3d3d3';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(1, 1, el.chartCanvas.width - 2, el.chartCanvas.height - 2);
+    ctx.fillStyle = '#1f1f1f';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '28px Times New Roman';
+    ctx.fillText('Tide-cycle plot will appear here', el.chartCanvas.width / 2, el.chartCanvas.height / 2 - 18);
+    ctx.font = '18px Times New Roman';
+    ctx.fillText('Choose a preset or enter values, then run the case.', el.chartCanvas.width / 2, el.chartCanvas.height / 2 + 20);
+  }
+
+  function niceNum(range, round) {
+    const exponent = Math.floor(Math.log10(range));
+    const fraction = range / Math.pow(10, exponent);
+    let niceFraction;
+    if (round) {
+      if (fraction < 1.5) niceFraction = 1;
+      else if (fraction < 3) niceFraction = 2;
+      else if (fraction < 7) niceFraction = 5;
+      else niceFraction = 10;
+    } else {
+      if (fraction <= 1) niceFraction = 1;
+      else if (fraction <= 2) niceFraction = 2;
+      else if (fraction <= 5) niceFraction = 5;
+      else niceFraction = 10;
+    }
+    return niceFraction * Math.pow(10, exponent);
+  }
+
+  function niceTicks(min, max, target = 6) {
+    if (min === max) {
+      const pad = min === 0 ? 1 : Math.abs(min) * 0.2;
+      min -= pad;
+      max += pad;
+    }
+    const range = niceNum(max - min, false);
+    const step = niceNum(range / (target - 1), true);
+    const niceMin = Math.floor(min / step) * step;
+    const niceMax = Math.ceil(max / step) * step;
+    const ticks = [];
+    for (let v = niceMin; v <= niceMax + 0.5 * step; v += step) {
+      ticks.push(Number(v.toPrecision(12)));
+    }
+    return { min: niceMin, max: niceMax, step, ticks };
+  }
+
+  function drawLine(ctx, points, opts = {}) {
+    if (!points.length) return;
+    ctx.save();
+    ctx.strokeStyle = opts.strokeStyle || '#000';
+    ctx.lineWidth = opts.lineWidth || 1.8;
+    ctx.setLineDash(opts.dash || []);
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i += 1) {
+      ctx.lineTo(points[i][0], points[i][1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLegend(ctx, x, y, items) {
+    const lineLen = 28;
+    const rowH = 22;
+    ctx.save();
+    ctx.font = '15px Times New Roman';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const width = 200;
+    const height = items.length * rowH + 12;
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 1;
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeRect(x, y, width, height);
+    items.forEach((item, i) => {
+      const yy = y + 16 + i * rowH;
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = item.lineWidth || 2;
+      ctx.setLineDash(item.dash || []);
+      ctx.beginPath();
+      ctx.moveTo(x + 12, yy);
+      ctx.lineTo(x + 12 + lineLen, yy);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#111';
+      ctx.fillText(item.label, x + 12 + lineLen + 12, yy);
+    });
+    ctx.restore();
+  }
+
+  function drawRotatedText(ctx, text, x, y, angle, font, align = 'center') {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.font = font;
+    ctx.fillStyle = '#111';
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  }
+
+  function mapX(value, min, max, x, w) {
+    return x + (value - min) / (max - min) * w;
+  }
+
+  function mapY(value, min, max, y, h) {
+    return y + h - (value - min) / (max - min) * h;
+  }
+
+  function drawPlotPanel(ctx, panel, seriesList, xValues, yMinData, yMaxData, options) {
+    const xTicks = niceTicks(Math.min(...xValues), Math.max(...xValues), 7);
+    const yTicks = niceTicks(yMinData, yMaxData, options.yTickTarget || 8);
+
+    ctx.save();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(panel.x, panel.y, panel.w, panel.h);
+
+    // minor vertical grid
+    ctx.strokeStyle = '#b8b8b8';
+    ctx.lineWidth = 0.75;
+    for (let i = 0; i < xTicks.ticks.length - 1; i += 1) {
+      const a = xTicks.ticks[i];
+      const b = xTicks.ticks[i + 1];
+      for (let j = 1; j < 5; j += 1) {
+        const v = a + j * (b - a) / 5;
+        const xx = mapX(v, xTicks.min, xTicks.max, panel.x, panel.w);
+        ctx.beginPath();
+        ctx.moveTo(xx, panel.y);
+        ctx.lineTo(xx, panel.y + panel.h);
+        ctx.stroke();
+      }
+    }
+
+    // minor horizontal grid
+    for (let i = 0; i < yTicks.ticks.length - 1; i += 1) {
+      const a = yTicks.ticks[i];
+      const b = yTicks.ticks[i + 1];
+      for (let j = 1; j < 5; j += 1) {
+        const v = a + j * (b - a) / 5;
+        const yy = mapY(v, yTicks.min, yTicks.max, panel.y, panel.h);
+        ctx.beginPath();
+        ctx.moveTo(panel.x, yy);
+        ctx.lineTo(panel.x + panel.w, yy);
+        ctx.stroke();
+      }
+    }
+
+    // major grid
+    ctx.strokeStyle = '#202020';
+    ctx.lineWidth = 1.1;
+    for (const xt of xTicks.ticks) {
+      const xx = mapX(xt, xTicks.min, xTicks.max, panel.x, panel.w);
+      ctx.beginPath();
+      ctx.moveTo(xx, panel.y);
+      ctx.lineTo(xx, panel.y + panel.h);
+      ctx.stroke();
+    }
+    for (const yt of yTicks.ticks) {
+      const yy = mapY(yt, yTicks.min, yTicks.max, panel.y, panel.h);
+      ctx.beginPath();
+      ctx.moveTo(panel.x, yy);
+      ctx.lineTo(panel.x + panel.w, yy);
+      ctx.stroke();
+    }
+
+    // border
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(panel.x, panel.y, panel.w, panel.h);
+
+    // series
+    for (const series of seriesList) {
+      const pts = xValues.map((t, i) => [
+        mapX(t, xTicks.min, xTicks.max, panel.x, panel.w),
+        mapY(series.values[i], yTicks.min, yTicks.max, panel.y, panel.h)
+      ]);
+      drawLine(ctx, pts, { strokeStyle: '#000', lineWidth: series.lineWidth || 2, dash: series.dash || [] });
+    }
+
+    // ticks and tick labels
+    ctx.font = '15px Times New Roman';
+    ctx.fillStyle = '#111';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (const xt of xTicks.ticks) {
+      const xx = mapX(xt, xTicks.min, xTicks.max, panel.x, panel.w);
+      ctx.beginPath();
+      ctx.moveTo(xx, panel.y + panel.h);
+      ctx.lineTo(xx, panel.y + panel.h + 6);
+      ctx.stroke();
+      ctx.fillText(formatNumber(xt, 4), xx, panel.y + panel.h + 8);
+    }
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (const yt of yTicks.ticks) {
+      const yy = mapY(yt, yTicks.min, yTicks.max, panel.y, panel.h);
+      ctx.beginPath();
+      ctx.moveTo(panel.x - 6, yy);
+      ctx.lineTo(panel.x, yy);
+      ctx.stroke();
+      ctx.fillText(formatNumber(yt, 4), panel.x - 10, yy);
+    }
+
+    // titles and labels
+    ctx.font = '22px Times New Roman';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(options.title, panel.x + panel.w / 2, panel.y - 18);
+
+    ctx.font = '17px Times New Roman';
+    ctx.fillText(options.xLabel, panel.x + panel.w / 2, panel.y + panel.h + 52);
+    drawRotatedText(ctx, options.yLabel, panel.x - 60, panel.y + panel.h / 2, -Math.PI / 2, '17px Times New Roman');
+
+    if (options.legend && options.legend.length) {
+      drawLegend(ctx, panel.x + panel.w - 218, panel.y + 14, options.legend);
+    }
+
+    ctx.restore();
+  }
+
+  function renderChart(results, p, tideInfo, summary, envelope) {
+    const canvas = el.chartCanvas;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const left = 105;
+    const width = 1010;
+    const topPanel = { x: left, y: 70, w: width, h: 250 };
+    const bottomPanel = { x: left, y: 420, w: width, h: 250 };
+    const noteBox = { x: 50, y: 720, w: 1100, h: 120 };
+
+    const showHvLine = p.hv <= 1.05 * Math.max(...results.h);
+    const topSeries = [
+      { label: 'Water depth, h', values: results.h, lineWidth: 2.5, dash: [] }
+    ];
+    const topLegend = [
+      { label: 'Water depth, h', lineWidth: 2.5, dash: [] }
+    ];
+    if (showHvLine) {
+      topSeries.push({ label: 'Vegetation height, hv', values: results.timeHours.map(() => p.hv), lineWidth: 1.6, dash: [10, 6] });
+      topLegend.push({ label: 'Vegetation height, hv', lineWidth: 1.6, dash: [10, 6] });
+    }
+
+    const depthMax = (showHvLine ? Math.max(...results.h, p.hv) : Math.max(...results.h)) * 1.08;
+    drawPlotPanel(
+      ctx,
+      topPanel,
+      topSeries,
+      results.timeHours,
+      0,
+      Math.max(0.1, depthMax),
+      {
+        title: 'Water depth through the tide cycle',
+        xLabel: 'Time [hours]',
+        yLabel: 'Water depth, h [m]',
+        legend: topLegend,
+        yTickTarget: 7
+      }
+    );
+
+    const lowerSeriesMax = Math.max(105, 1.10 * Math.max(...results.decayPct, ...results.Hratio.map(v => 100 * v)));
+    drawPlotPanel(
+      ctx,
+      bottomPanel,
+      [
+        { label: 'Wave decay [%]', values: results.decayPct, lineWidth: 2.5, dash: [] },
+        { label: '100 H/H0 [%]', values: results.Hratio.map(v => 100 * v), lineWidth: 1.6, dash: [10, 6] }
+      ],
+      results.timeHours,
+      0,
+      lowerSeriesMax,
+      {
+        title: 'Relative wave decay through the tide cycle',
+        xLabel: 'Time [hours]',
+        yLabel: 'Wave decay [%] and 100 H/H₀ [%]',
+        legend: [
+          { label: 'Wave decay [%]', lineWidth: 2.5, dash: [] },
+          { label: '100 H/H₀ [%]', lineWidth: 1.6, dash: [10, 6] }
+        ],
+        yTickTarget: 7
+      }
+    );
+
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(25, 25, canvas.width - 50, canvas.height - 50);
+    ctx.strokeRect(noteBox.x, noteBox.y, noteBox.w, noteBox.h);
+
+    ctx.font = '15px Times New Roman';
+    ctx.fillStyle = '#111';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+
+    const lines = [
+      `Constants: H0 = ${formatNumber(p.H0)} m, T = ${formatNumber(p.T)} s, hv = ${formatNumber(p.hv)} m, CD = ${formatNumber(p.Cd)}, N = ${formatNumber(p.N)} stems/m², bv = ${formatNumber(p.bv)} m, αu = ${formatNumber(p.alphaU)}, x = ${formatNumber(p.x)} m.`,
+      `Tide mode: ${tideInfo.description}. L0 = ${formatNumber(results.L0)} m, x/L0 = ${formatNumber(results.xOverL0)}. H/L ≈ ${formatNumber(envelope.steepness, 3)} at mean depth.`,
+      `Peak decay = ${formatFixed(summary.maxDecay, 2)}% at t = ${formatNumber(results.timeHours[summary.iMax])} h (h = ${formatNumber(results.h[summary.iMax])} m). ${envelope.label}.`
+    ];
+
+    lines.forEach((line, i) => {
+      ctx.fillText(line, noteBox.x + 14, noteBox.y + 14 + i * 29);
+    });
+  }
+
+  function buildCsv(results) {
+    const header = [
+      'time_h',
+      'water_depth_m',
+      'hv_used_m',
+      'wavenumber_1pm',
+      'KD_1pm',
+      'H_over_H0',
+      'H_transmitted_m',
+      'decay_ratio',
+      'decay_percent',
+      'wave_height_loss_m'
+    ].join(',');
+
+    const lines = [header];
+    for (let i = 0; i < results.timeHours.length; i += 1) {
+      lines.push([
+        formatFixed(results.timeHours[i], 8),
+        formatFixed(results.h[i], 8),
+        formatFixed(results.hvUse[i], 8),
+        formatFixed(results.k[i], 8),
+        formatFixed(results.KD[i], 8),
+        formatFixed(results.Hratio[i], 8),
+        formatFixed(results.Hout[i], 8),
+        formatFixed(results.decay[i], 8),
+        formatFixed(results.decayPct[i], 8),
+        formatFixed(results.Hloss[i], 8)
+      ].join(','));
+    }
+    return lines.join('\n');
+  }
+
+  function downloadBlob(filename, blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 250);
+  }
+
+  function exportCsv() {
+    if (!state.results) return;
+    const csv = buildCsv(state.results);
+    downloadBlob(`${state.caseName}_results.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  }
+
+  function exportJson() {
+    const payload = {
+      caseName: safeStem(el.caseName.value),
+      tideMode: currentMode(),
+      constants: {
+        H0: Number(el.H0.value),
+        T: Number(el.T.value),
+        hv: Number(el.hv.value),
+        Cd: Number(el.Cd.value),
+        N: Number(el.N.value),
+        bv: Number(el.bv.value),
+        alphaU: Number(el.alphaU.value),
+        x: Number(el.x.value),
+        g: Number(el.g.value)
+      },
+      syntheticTide: {
+        hMean: Number(el.hMean.value),
+        tideAmp: Number(el.tideAmp.value),
+        tidePeriod: Number(el.tidePeriod.value),
+        nPts: Number(el.nPts.value)
+      },
+      manualSeriesText: el.manualText.value
+    };
+
+    downloadBlob(`${safeStem(el.caseName.value)}_inputs.json`, new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }));
+  }
+
+  function exportPng() {
+    if (!state.results) return;
+    el.chartCanvas.toBlob(blob => {
+      if (blob) {
+        downloadBlob(`${state.caseName}.png`, blob);
+      }
+    });
+  }
+
+  async function copySummary() {
+    if (!state.results) return;
+    try {
+      await navigator.clipboard.writeText(el.summaryBox.textContent);
+      setStatus('Summary copied to clipboard.', 'ok');
+    } catch (err) {
+      setStatus('Could not copy summary. Your browser may block clipboard access for local files.', 'err');
+    }
+  }
+
+  function enableExports(enabled) {
+    [el.csvBtn, el.pngBtn, el.copySummaryBtn, el.csvBtnTop, el.pngBtnTop].forEach(btn => {
+      btn.disabled = !enabled;
+    });
+  }
+
+  function handleCalculate() {
+    try {
+      const { p, timeHours, h, tideInfo, caseName } = collectInputs();
+      const results = computeDalrympleTideSeries(p, timeHours, h);
+      const envelope = evaluateEnvelope(p, h);
+      const summary = summarize(results, p, tideInfo, envelope);
+
+      state.results = results;
+      state.inputs = p;
+      state.tideInfo = tideInfo;
+      state.caseName = caseName;
+      state.envelope = envelope;
+
+      el.summaryBox.textContent = summary.lines.join('\n');
+      populateTable(results);
+      renderChart(results, p, tideInfo, summary, envelope);
+      updateMetricCards(results, summary, envelope);
+      enableExports(true);
+      setStatus(envelope.within ? 'Calculation completed. Inputs fall inside the Task 4.3 laboratory envelope.' : 'Calculation completed. Inputs extend beyond the Task 4.3 laboratory envelope; treat as screening.', envelope.within ? 'ok' : 'warn');
+    } catch (err) {
+      setStatus(err.message, 'err');
+      console.error(err);
+    }
+  }
+
+  function applyDefaults() {
+    el.presetSelect.value = 'task43Rigid';
+    applyPresetValues('task43Rigid');
+    el.manualText.value = DEFAULTS.manualText;
+    document.querySelector('input[name="tideMode"][value="synthetic"]').checked = true;
+    updateModePanels();
+    el.summaryBox.textContent = 'No results yet.';
+    el.tableBody.innerHTML = '';
+    renderPlaceholder();
+    resetMetricCards();
+    enableExports(false);
+    setStatus('Ready. Choose a preset or enter values, then click “Calculate and plot”.');
+  }
+
+  function cleanManualSeries() {
+    try {
+      const rows = parseManualText(el.manualText.value);
+      el.manualText.value = rows.map(r => `${formatFixed(r[0], 6)},${formatFixed(r[1], 6)}`).join('\n');
+      setStatus('Manual series cleaned and sorted.', 'ok');
+    } catch (err) {
+      setStatus(err.message, 'err');
+    }
+  }
+
+  function loadFileText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Could not read the selected file.'));
+      reader.readAsText(file);
+    });
+  }
+
+  function wireEvents() {
+    document.querySelectorAll('input[name="tideMode"]').forEach(radio => {
+      radio.addEventListener('change', updateModePanels);
+    });
+
+    el.applyPresetBtn.addEventListener('click', () => applyPresetValues(el.presetSelect.value));
+
+    el.manualFileBtn.addEventListener('click', () => el.manualFile.click());
+    el.manualFile.addEventListener('change', async () => {
+      const file = el.manualFile.files && el.manualFile.files[0];
+      if (!file) return;
+      try {
+        el.manualText.value = await loadFileText(file);
+        document.querySelector('input[name="tideMode"][value="manual"]').checked = true;
+        updateModePanels();
+        setStatus(`Loaded manual series from ${file.name}.`, 'ok');
+      } catch (err) {
+        setStatus(err.message, 'err');
+      }
+    });
+
+    el.loadSampleBtn.addEventListener('click', () => {
+      el.manualText.value = DEFAULTS.manualText;
+      document.querySelector('input[name="tideMode"][value="manual"]').checked = true;
+      updateModePanels();
+      setStatus('Sample manual series loaded.', 'ok');
+    });
+
+    el.cleanManualBtn.addEventListener('click', cleanManualSeries);
+    el.calcBtn.addEventListener('click', handleCalculate);
+    el.resetBtn.addEventListener('click', applyDefaults);
+    el.csvBtn.addEventListener('click', exportCsv);
+    el.csvBtnTop.addEventListener('click', exportCsv);
+    el.pngBtn.addEventListener('click', exportPng);
+    el.pngBtnTop.addEventListener('click', exportPng);
+    el.jsonBtn.addEventListener('click', exportJson);
+    el.jsonBtnTop.addEventListener('click', exportJson);
+    el.copySummaryBtn.addEventListener('click', copySummary);
+  }
+
+  wireEvents();
+  applyDefaults();
+})();
+</script>
+</body>
+</html>
